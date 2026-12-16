@@ -28,7 +28,7 @@
 		"README.md"
 	],
 	"git": {
-		"tagName": "release-${version}"
+		"tagName": "v${version}"
 	},
 	"github": {
 		"release": true
