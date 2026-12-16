@@ -302,17 +302,12 @@ describe("isly.object()", () => {
 		expect(isly.object({ a: isly.number(), b: isly.string() }).partial("Partial").prune(value)).toEqual(expected)
 	)
 	it("partial definition name", () =>
-		expect(isly.object({ a: isly.number(), b: isly.string() }).partial("Partial").definition.name).toBe("Partial")
-	)
+		expect(isly.object({ a: isly.number(), b: isly.string() }).partial("Partial").definition.name).toBe("Partial"))
 	it("unnamed partial", () => {
 		const unnamed = isly.object({ a: isly.number() }).partial()
 		expect(unnamed.is({})).toBe(true)
 		expect(unnamed.name).toContain("a:")
 	})
-	it("omit is", () =>
-		expect(isly.object({ a: isly.number(), b: isly.string() }).omit(["b"]).is({ a: 1 })).toBe(true)
-	)
-	it("pick is", () =>
-		expect(isly.object({ a: isly.number(), b: isly.string() }).pick(["a"]).is({ a: 1 })).toBe(true)
-	)
+	it("omit is", () => expect(isly.object({ a: isly.number(), b: isly.string() }).omit(["b"]).is({ a: 1 })).toBe(true))
+	it("pick is", () => expect(isly.object({ a: isly.number(), b: isly.string() }).pick(["a"]).is({ a: 1 })).toBe(true))
 })
