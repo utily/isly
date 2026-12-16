@@ -105,6 +105,17 @@ describe("isly.Array", () => {
 			flaws: [{ name: "number" }]
 		})
 	})
+	it.each([
+		{ value: [1], expected: true },
+		{ value: [], expected: false }
+	] as const)("Restriction.restrict is $value", ({ value, expected }) =>
+		expect(isly.Array.Restriction.restrict(isly.number().array(), "length", "minimum", 1).is(value)).toBe(
+			expected
+		)
+	)
+	it("prune invalid arrays", () => {
+		expect(isly.number().array().prune([1, "invalid"])).toBeUndefined()
+	})
 	it("object[] prune", () => {
 		type User = { email: string }
 		const userArrayType = isly.object<User>({ email: isly.string() }).array()
