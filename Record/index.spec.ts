@@ -58,8 +58,16 @@ describe("isly.record()", () => {
 				isly.union(isly.number("positive").restrict("integer"), isly.string("value", "totals")),
 				isly.object({ opening: isly.number(), period: isly.number(), closing: isly.number() })
 			)
-		]
+		],
+		[undefined, false, isly.record(isly.string(), isly.string())],
+		[{ test: undefined }, false, isly.record(isly.string(), isly.string())]
 	] as const)("is(%s) == %s", (value, expected, type) => expect(type.is(value)).toBe(expected))
+	it.each([
+		[undefined, { name: "Record<string, string>", condition: ["!undefined"] }],
+		[{ test: undefined }, { name: "Record<string, string>", flaws: [{ property: "test", name: "string" }] }]
+	] as const)("flawed(%s)", (value, expected) =>
+		expect(isly.record(isly.string(), isly.string()).flawed(value)).toEqual(expected)
+	)
 	it("record", () => {
 		const type = isly.record(isly.string(), isly.string())
 		expect(type.name).toBe("Record<string, string>")
@@ -120,12 +128,6 @@ describe("isly.record()", () => {
 			expect(pureUserRecord["2"]).not.toHaveProperty("password")
 		}
 	})
-	it("is(undefined) == false", () => expect(isly.record(isly.string(), isly.string()).is(undefined)).toBe(false))
-	it("is({ test: undefined }) == false", () =>
-		expect(isly.record(isly.string(), isly.object({})).is({ test: undefined })).toBe(false))
-	it("flawed(undefined)", () => expect(isly.record(isly.string(), isly.string()).is(undefined)).toBe(false))
-	it("flawed({ test: undefined })", () =>
-		expect(isly.record(isly.string(), isly.object({})).is({ test: undefined })).toBe(false))
 	it("enumerable", () => {
 		const keys = ["key1", "key2", "key3"] as const
 		type Key = (typeof keys)[number]

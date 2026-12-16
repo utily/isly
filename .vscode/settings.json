@@ -25,6 +25,6 @@
 		".*": true,
 		"node_modules": true
 	},
-	"cSpell.words": ["isly"],
+	"cSpell.words": ["isly", "Utily"],
 	"ts.tsdk": "node_modules/typescript/lib"
 }

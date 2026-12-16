@@ -36,6 +36,11 @@ describe("isly.union()", () => {
 		expect(type.base[0]?.name).toBe("number")
 		expect(type.base[1]?.definition).toEqual({ class: "string", name: "string" })
 	})
+	it.each([
+		{ value: undefined, expected: { name: "(string | number)", flaws: [{ name: "string" }, { name: "number" }] } }
+	])("flawed $value", ({ value, expected }) =>
+		expect(isly.union(isly.string(), isly.number()).flawed(value)).toEqual(expected)
+	)
 	it("isly.boolean(), isly.number(), isly.string()", () => {
 		const unionType = isly.union(isly.boolean(), isly.number(), isly.string())
 		expect(unionType.is(13.37)).toEqual(true)

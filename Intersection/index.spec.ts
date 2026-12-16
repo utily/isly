@@ -86,6 +86,11 @@ describe("isly.intersection", () => {
 		expect(intersection.is({ a: 42 })).toBe(false)
 		expect(intersection.flawed({ a: 42, b: 43 })).toBeTruthy()
 	})
+	it("flawed(undefined)", () =>
+		expect(isly.intersection(isly.string(), isly.string("value", "test")).flawed(undefined)).toEqual({
+			name: "string & 'test'",
+			flaws: [{ name: "string" }, { name: "'test'", condition: ["value: 'test'"] }]
+		}))
 	it("prune Alpha & Beta", () => {
 		type Alpha = { a: number; b: string[] }
 		const alpha = isly.object<Alpha>({ a: isly.number(), b: isly.string().array() })

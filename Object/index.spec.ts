@@ -29,6 +29,11 @@ describe("isly.object()", () => {
 			flaws: [{ property: "amount", name: "number" }]
 		})
 	})
+	it.each([
+		{ value: undefined, expected: { name: "{ value: string }", flaws: [{ property: "value", name: "string" }] } }
+	])("flawed $value", ({ value, expected }) =>
+		expect(isly.object({ value: isly.string() }).flawed(value)).toEqual(expected)
+	)
 	it("{}", () => {
 		const type = isly.object({})
 		expect(type.name).toBe("{  }")

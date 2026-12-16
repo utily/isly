@@ -51,10 +51,14 @@ export class Class<
 		return (
 			result && {
 				...result,
-				flaws: Object.entries(value)
-					.map(([key, value]) => [key, this.key.flawed(key) || this.value.flawed(value)] as const)
-					.map(([key, flaw]) => flaw && Object.assign(flaw, { property: key }))
-					.filter((flaw): flaw is Flaw & { property: string } => !!flaw)
+				...(value == undefined
+					? { condition: ["!undefined"] }
+					: {
+							flaws: Object.entries(value)
+								.map(([key, value]) => [key, this.key.flawed(key) || this.value.flawed(value)] as const)
+								.map(([key, flaw]) => flaw && Object.assign(flaw, { property: key }))
+								.filter((flaw): flaw is Flaw & { property: string } => !!flaw)
+						})
 			}
 		)
 	}
