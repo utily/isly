@@ -8,16 +8,17 @@ describe("isly.null()", () => {
 			const data: null = value
 		}
 	})
-	it("generic", () => {
-		const type = isly.null()
-		expect(type.is(null)).toEqual(true)
-		expect(type.is(42)).toEqual(false)
-		expect(type.flawed(42)).toEqual({ name: "null" })
-		expect(type.is(undefined)).toEqual(false)
-	})
-	it("prune", () => {
-		const type = isly.null()
-		expect(type.prune("42")).toEqual(undefined)
-		expect(type.prune(null)).toEqual(null)
-	})
+	const type = isly.null()
+	it.each([
+		[null, true],
+		[42, false],
+		[undefined, false]
+	])("is(%p) == %p", (value, expected) => expect(type.is(value)).toEqual(expected))
+	it.each([[42, { name: "null" }]] as const)("flawed(%p) == %p", (value, expected) =>
+		expect(type.flawed(value)).toEqual(expected)
+	)
+	it.each([
+		["42", undefined],
+		[null, null]
+	])("prune(%p) == %p", (value, expected) => expect(type.prune(value)).toEqual(expected))
 })

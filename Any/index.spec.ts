@@ -10,11 +10,13 @@ describe("isly.any", () => {
 			const data: { a: 1 } = value
 		}
 	})
-	it("generic", () => {
-		const type = isly.any()
-		expect(type.is("42")).toBe(true)
-		expect(type.is(null)).toBe(false)
-		expect(type.is(undefined)).toBe(false)
-		expect(type.flawed(undefined)).toEqual({ name: "any" })
-	})
+	const type = isly.any()
+	it.each([
+		["42", true],
+		[null, false],
+		[undefined, false]
+	])("is(%p) == %p", (value, expected) => expect(type.is(value)).toBe(expected))
+	it.each([[undefined, { name: "any" }]] as const)("flawed(%p) == %p", (value, expected) =>
+		expect(type.flawed(value)).toEqual(expected)
+	)
 })

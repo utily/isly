@@ -1,53 +1,51 @@
 import { isly } from "../index"
 
 describe("isly.Definition.Transformer", () => {
-	it("transform 1", () => {
-		interface TestObject {
-			amount: number
-			currency: string
-			approved?: boolean
+	interface TestObject1 {
+		amount: number
+		currency: string
+		approved?: boolean
+	}
+	interface TestObject2 {
+		amount: number
+		currency: string
+		approved: boolean[]
+	}
+	const objectNode = {
+		name: "object node",
+		nested: {
+			amount: { condition: undefined, name: "number node" },
+			currency: { condition: ["value: ['SEK', 'EUR']"], name: "string node" }
 		}
-		const testObjectType = isly.object<TestObject>({
-			amount: isly.number(),
-			currency: isly.string("value", ["SEK", "EUR"]),
-			approved: isly.boolean().optional()
-		})
-		expect(transformer.transform(testObjectType.definition)).toEqual({
-			name: "object node",
-			nested: {
-				amount: { condition: undefined, name: "number node" },
-				approved: { condition: undefined, name: "boolean node" },
-				currency: { condition: ["value: ['SEK', 'EUR']"], name: "string node" }
-			}
-		})
-	})
-	it("transform 2", () => {
-		interface TestObject {
-			amount: number
-			currency: string
-			approved: boolean[]
-		}
-		const testObjectType = isly
-			.object<TestObject>({
+	}
+	const withApproved = (approved: Node): Node => ({ ...objectNode, nested: { ...objectNode.nested, approved } })
+	it.each([
+		{
+			title: "optional boolean",
+			definition: isly.object<TestObject1>({
 				amount: isly.number(),
 				currency: isly.string("value", ["SEK", "EUR"]),
-				approved: isly.boolean().array()
+				approved: isly.boolean().optional()
+			}).definition,
+			expected: withApproved({ condition: undefined, name: "boolean node" })
+		},
+		{
+			title: "readonly optional object with boolean array",
+			definition: isly
+				.object<TestObject2>({
+					amount: isly.number(),
+					currency: isly.string("value", ["SEK", "EUR"]),
+					approved: isly.boolean().array()
+				})
+				.optional()
+				.readonly().definition,
+			expected: withApproved({
+				condition: undefined,
+				name: "array node",
+				nested: { values: { condition: undefined, name: "boolean node" } }
 			})
-			.optional()
-			.readonly()
-		expect(transformer.transform(testObjectType.definition)).toEqual({
-			name: "object node",
-			nested: {
-				amount: { condition: undefined, name: "number node" },
-				approved: {
-					condition: undefined,
-					name: "array node",
-					nested: { values: { condition: undefined, name: "boolean node" } }
-				},
-				currency: { condition: ["value: ['SEK', 'EUR']"], name: "string node" }
-			}
-		})
-	})
+		}
+	] as const)("$title", ({ definition, expected }) => expect(transformer.transform(definition)).toEqual(expected))
 })
 type Node = { name: string; condition?: string[]; nested?: Record<string, Node | undefined> }
 const transformer = isly.Definition.Transformer.create({

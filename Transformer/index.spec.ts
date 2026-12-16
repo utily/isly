@@ -1,53 +1,54 @@
 import { isly } from "../index"
 
 describe("Transformer", () => {
-	it("transform 1", () => {
-		interface TestObject {
-			amount: number
-			currency: string
-			approved?: boolean
+	interface TestObject1 {
+		amount: number
+		currency: string
+		approved?: boolean
+	}
+	interface TestObject2 {
+		amount: number
+		currency: string
+		approved: boolean[]
+	}
+	const objectNode = {
+		name: "object node",
+		nested: {
+			amount: { condition: undefined, name: "number node" },
+			currency: { condition: ["value: ['SEK', 'EUR']"], name: "string node" }
 		}
-		const testObjectType = isly.object<TestObject>({
-			amount: isly.number(),
-			currency: isly.string("value", ["SEK", "EUR"]),
-			approved: isly.boolean().optional()
-		})
-		expect(transformer.transform(testObjectType)).toEqual({
-			name: "object node",
-			nested: {
-				amount: { condition: undefined, name: "number node" },
-				approved: { condition: undefined, name: "boolean node" },
-				currency: { condition: ["value: ['SEK', 'EUR']"], name: "string node" }
-			}
-		})
-	})
-	it("transform 2", () => {
-		interface TestObject {
-			amount: number
-			currency: string
-			approved: boolean[]
-		}
-		const testObjectType = isly
-			.object<TestObject>({
+	}
+	it.each([
+		[
+			isly.object<TestObject1>({
 				amount: isly.number(),
 				currency: isly.string("value", ["SEK", "EUR"]),
-				approved: isly.boolean().array()
-			})
-			.optional()
-			.readonly()
-		expect(transformer.transform(testObjectType)).toEqual({
-			name: "object node",
-			nested: {
-				amount: { condition: undefined, name: "number node" },
-				approved: {
-					condition: undefined,
-					name: "array node",
-					nested: { values: { condition: undefined, name: "boolean node" } }
-				},
-				currency: { condition: ["value: ['SEK', 'EUR']"], name: "string node" }
+				approved: isly.boolean().optional()
+			}),
+			{ ...objectNode, nested: { ...objectNode.nested, approved: { condition: undefined, name: "boolean node" } } }
+		],
+		[
+			isly
+				.object<TestObject2>({
+					amount: isly.number(),
+					currency: isly.string("value", ["SEK", "EUR"]),
+					approved: isly.boolean().array()
+				})
+				.optional()
+				.readonly(),
+			{
+				...objectNode,
+				nested: {
+					...objectNode.nested,
+					approved: {
+						condition: undefined,
+						name: "array node",
+						nested: { values: { condition: undefined, name: "boolean node" } }
+					}
+				}
 			}
-		})
-	})
+		]
+	] as const)("transform", (type, expected) => expect(transformer.transform(type)).toEqual(expected))
 })
 type Node = { name: string; condition?: string[]; nested?: Record<string, Node | undefined> }
 const transformer = isly.Transformer.create({

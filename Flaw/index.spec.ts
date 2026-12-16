@@ -1,9 +1,11 @@
 import { isly } from "../index"
 
 describe("isly.Flaw", () => {
-	it("is", () => {
-		const flaw = isly.string().flawed({})
-		expect(flaw).toEqual({ name: "string" })
-		expect(isly.Flaw.is(flaw)).toBe(true)
-	})
+	const type = isly.string()
+	it.each([[{}, { name: "string" }]] as const)("flawed(%p) == %p", (value, expected) =>
+		expect(type.flawed(value)).toEqual(expected)
+	)
+	it.each([[{}, true]] as const)("is(%p) == %p", (value, expected) =>
+		expect(isly.Flaw.is(type.flawed(value))).toBe(expected)
+	)
 })

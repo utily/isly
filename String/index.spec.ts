@@ -1,6 +1,7 @@
 import { isly } from "../index"
 
 describe("isly.string", () => {
+	const quotedString = isly.string("value", /^'.*'$/)
 	// TypeScript compile error if not working
 	it("type narrowing isly.string()", () => {
 		const type = isly.string()
@@ -32,10 +33,10 @@ describe("isly.string", () => {
 		const type = isly.string<Value>("value", values)
 		expect(values.reduce((result, v) => result && type.is(v), true)).toBe(true)
 	})
-	it("generic", () => {
-		expect(isly.string().is("42")).toBe(true)
-		expect(isly.string().flawed(42)).toEqual({ name: "string" })
-	})
+	it.each([["42", true]])("generic is(%p) == %p", (value, expected) => expect(isly.string().is(value)).toBe(expected))
+	it.each([[42, { name: "string" }]] as const)("generic flawed(%p) == %p", (value, expected) =>
+		expect(isly.string().flawed(value)).toEqual(expected)
+	)
 	it("literal", () => {
 		expect(isly.string("value", ["42", "43"]).is("43")).toBe(true)
 		const type = isly.string("value", "42")
@@ -48,12 +49,14 @@ describe("isly.string", () => {
 			condition: ["value: ['42', '43']"]
 		})
 	})
-	it("regexp-simple", () => {
-		const type = isly.string("value", /^'.*'$/)
-		expect(type.is("'42'")).toBe(true)
-		expect(type.is("42")).toBe(false)
-		expect(type.flawed(42)).toEqual({ name: "string", condition: ["value: /^'.*'$/"] })
-	})
+	it.each([
+		["'42'", true],
+		["42", false]
+	])("regexp-simple is(%p) == %p", (value, expected) => expect(quotedString.is(value)).toBe(expected))
+	it.each([[42, { name: "string", condition: ["value: /^'.*'$/"] }]] as const)(
+		"regexp-simple flawed(%p) == %p",
+		(value, expected) => expect(quotedString.flawed(value)).toEqual(expected)
+	)
 	it("regexp-selector", () => {
 		const type = isly.string("value", /^((^|(?<!^)\.)[a-zA-Z]\w*|(\[\d+\]))*$/)
 		expect(type.is("created")).toBe(true)

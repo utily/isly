@@ -15,15 +15,14 @@ describe("isly.unknown()", () => {
 			const t: unknown = narrowingAny
 		}
 	})
-	it("generic", () => {
-		const unknown = isly.unknown()
-		expect(unknown.is("42")).toEqual(true)
-		expect(unknown.is(null)).toEqual(false)
-		expect(unknown.is(undefined)).toEqual(false)
-		expect(unknown.flawed(undefined)).toEqual({ name: "unknown" })
-	})
-	it("get", () => {
-		const unknown = isly.unknown()
-		expect(unknown.get(42)).toEqual(42)
-	})
+	const type = isly.unknown()
+	it.each([
+		["42", true],
+		[null, false],
+		[undefined, false]
+	])("is(%p) == %p", (value, expected) => expect(type.is(value)).toEqual(expected))
+	it.each([[undefined, { name: "unknown" }]] as const)("flawed(%p) == %p", (value, expected) =>
+		expect(type.flawed(value)).toEqual(expected)
+	)
+	it.each([[42, 42]] as const)("get(%p) == %p", (value, expected) => expect(type.get(value)).toEqual(expected))
 })

@@ -43,26 +43,35 @@ describe("isly.number", () => {
 
 	it("isly.number().name", () => expect(isly.number().name).toEqual("number"))
 	it("isly.number().flaw({})", () => expect(isly.number().flawed({})).toEqual({ name: "number" }))
-	it('isly.number("positive")', () => {
-		const type = isly.number("positive")
-		expect(type.is(13.37)).toEqual(true)
-		expect(type.is(-13.37)).toEqual(false)
-		expect(type.flawed({})).toEqual({ name: "number", condition: ["positive"] })
-	})
-	it('isly.number().restrict("positive()', () => {
-		const type = isly.number("positive")
-		expect(type.is(13.37)).toEqual(true)
-		expect(type.is(-13.37)).toEqual(false)
-		expect(type.flawed({})).toEqual({ name: "number", condition: ["positive"] })
-	})
-	it('isly.number", "positive().restrict("integer"])', () => {
-		const numberType = isly.number("positive").restrict("integer")
-		expect(numberType.is(13)).toEqual(true)
-		expect(numberType.is(-13)).toEqual(false)
-		expect(numberType.is(13.37)).toEqual(false)
-		expect(numberType.is(-13.37)).toEqual(false)
-		expect(numberType.flawed({})).toEqual({ name: "number", condition: ["positive", "integer"] })
-	})
+	it.each([
+		[13.37, true],
+		[-13.37, false]
+	])("isly.number('positive').is(%p) == %s", (input, expected) =>
+		expect(isly.number("positive").is(input)).toEqual(expected)
+	)
+	it("isly.number('positive').flawed({})", () =>
+		expect(isly.number("positive").flawed({})).toEqual({ name: "number", condition: ["positive"] }))
+	it.each([
+		[13.37, true],
+		[-13.37, false]
+	])("isly.number().restrict('positive').is(%p) == %s", (input, expected) =>
+		expect(isly.number().restrict("positive").is(input)).toEqual(expected)
+	)
+	it("isly.number().restrict('positive').flawed({})", () =>
+		expect(isly.number().restrict("positive").flawed({})).toEqual({ name: "number", condition: ["positive"] }))
+	it.each([
+		[13, true],
+		[-13, false],
+		[13.37, false],
+		[-13.37, false]
+	])('isly.number("positive").restrict("integer").is(%p) == %s', (input, expected) =>
+		expect(isly.number("positive").restrict("integer").is(input)).toEqual(expected)
+	)
+	it('isly.number("positive").restrict("integer").flawed({})', () =>
+		expect(isly.number("positive").restrict("integer").flawed({})).toEqual({
+			name: "number",
+			condition: ["positive", "integer"]
+		}))
 	it('isly.number("value", [1, 2, 3]).is(2) == true', () => expect(isly.number("value", [1, 2, 3]).is(2)).toEqual(true))
 	it('isly.number("value", [1, 2, 3]).is(0) == false', () =>
 		expect(isly.number("value", [1, 2, 3]).is(0)).toEqual(false))
