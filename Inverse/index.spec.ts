@@ -42,4 +42,10 @@ describe("isly.Inverse", () => {
 		[undefined, undefined],
 		["invalid", "invalid"]
 	])("extract(%s) == %s", (value, expected) => expect(isly.boolean().inverse().prune(value)).toBe(expected))
+	it("definition", () =>
+		expect(isly.boolean(true).inverse("Not true").definition).toEqual({
+			name: "Not true",
+			class: "inverse",
+			base: { name: "true", class: "boolean", condition: ["value: true"], allowed: true }
+		}))
 })

@@ -139,5 +139,6 @@ describe("isly.intersection", () => {
 	it("intersection name", () => {
 		const type = isly.intersection(isly.object({ a: isly.string() }), isly.object({ b: isly.string() }, "B"))
 		expect(type.name).toBe(`{ a: string } & B`)
+		expect((type.definition as any).base).toHaveLength(2)
 	})
 })

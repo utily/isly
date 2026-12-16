@@ -280,11 +280,39 @@ describe("isly.object()", () => {
 		expect(errorResponseWithoutBodyType.prune({ status: 500, body: "payload" })).toEqual({ status: 500 })
 		expect(errorResponseWithoutBodyType.prune({ status: 1000, body: "payload" })).toBeUndefined()
 	})
-	it("prune", () => {
-		expect(isly.object({}).prune({})).toEqual({})
-		expect(isly.object({}).prune({ a: 1 })).toEqual({})
-		expect(isly.object({ a: isly.number() }).prune({ a: 1, b: 2 })).toEqual({ a: 1 })
-		expect(isly.object({ a: isly.string() }).prune({ a: "1", b: 2, c: 3 })).toEqual({ a: "1" })
-		expect(isly.object({ a: isly.string("value", "1") }).prune({ a: "1", b: 2, c: 3 })).toEqual({ a: "1" })
+	it.each([
+		{ type: isly.object({}), value: {}, expected: {} },
+		{ type: isly.object({}), value: { a: 1 }, expected: {} },
+		{ type: isly.object({ a: isly.number() }), value: { a: 1, b: 2 }, expected: { a: 1 } },
+		{ type: isly.object({ a: isly.string() }), value: { a: "1", b: 2, c: 3 }, expected: { a: "1" } },
+		{ type: isly.object({ a: isly.string("value", "1") }), value: { a: "1", b: 2, c: 3 }, expected: { a: "1" } }
+	])("prune $value", ({ type, value, expected }) => expect(type.prune(value)).toEqual(expected))
+	it.each([
+		{ value: {}, expected: true },
+		{ value: { a: 1 }, expected: true },
+		{ value: { b: "value" }, expected: true },
+		{ value: { a: "invalid" }, expected: false }
+	])("partial is $value", ({ value, expected }) =>
+		expect(isly.object({ a: isly.number(), b: isly.string() }).partial("Partial").is(value)).toBe(expected)
+	)
+	it.each([
+		{ value: { a: 1, extra: true }, expected: { a: 1 } },
+		{ value: { b: "value", extra: true }, expected: { b: "value" } }
+	])("partial prune $value", ({ value, expected }) =>
+		expect(isly.object({ a: isly.number(), b: isly.string() }).partial("Partial").prune(value)).toEqual(expected)
+	)
+	it("partial definition name", () =>
+		expect(isly.object({ a: isly.number(), b: isly.string() }).partial("Partial").definition.name).toBe("Partial")
+	)
+	it("unnamed partial", () => {
+		const unnamed = isly.object({ a: isly.number() }).partial()
+		expect(unnamed.is({})).toBe(true)
+		expect(unnamed.name).toContain("a:")
 	})
+	it("omit is", () =>
+		expect(isly.object({ a: isly.number(), b: isly.string() }).omit(["b"]).is({ a: 1 })).toBe(true)
+	)
+	it("pick is", () =>
+		expect(isly.object({ a: isly.number(), b: isly.string() }).pick(["a"]).is({ a: 1 })).toBe(true)
+	)
 })

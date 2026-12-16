@@ -19,4 +19,12 @@ describe("isly.Readonly", () => {
 	] as const)("should validate %s as %s", (value, expected, base) => {
 		expect(isly.readonly(base).is(value)).toBe(expected)
 	})
+	it.each([
+		{ value: "value", expected: "value" },
+		{ value: 42, expected: undefined },
+		{ value: undefined, expected: undefined }
+	] as const)("prune($value) == $expected", ({ value, expected }) => {
+		const type = isly.readonly(isly.string())
+		expect(type.prune(value)).toBe(expected)
+	})
 })

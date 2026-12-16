@@ -118,4 +118,11 @@ describe("isly.Array", () => {
 		expect(users?.[2]).toHaveProperty("email")
 		expect(users?.[2]).not.toHaveProperty("password")
 	})
+	it.each([
+		{ value: [1], expected: true },
+		{ value: [1, 2], expected: true },
+		{ value: [], expected: false }
+	] as const)("restriction helper is $value", ({ value, expected }) =>
+		expect(isly.number().array().restrict("length", "range", 1, 2).is(value)).toBe(expected)
+	)
 })

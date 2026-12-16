@@ -77,4 +77,37 @@ describe("isly.number", () => {
 		expect(isly.number("value", [1, 2, 3]).is(0)).toEqual(false))
 	it('isly.number", "value<1 | 2 | 3>([1, 2, 3] as const).is(2) == true', () =>
 		expect(isly.number<1 | 2 | 3>("value", [1, 2, 3] as const).is(2)).toEqual(true))
+	it.each([
+		[["negative"], -1, true],
+		[["negative"], 1, false],
+		[["minimum", 10], 10, true],
+		[["minimum", 10], 9, false],
+		[["greater", 10], 11, true],
+		[["greater", 10], 10, false],
+		[["maximum", 10], 10, true],
+		[["maximum", 10], 11, false],
+		[["less", 10], 9, true],
+		[["less", 10], 10, false],
+		[["range", 10, 20], 15, true],
+		[["range", 10, 20], 21, false],
+		[["within", 10, 20], 15, true],
+		[["within", 10, 20], 20, false],
+		[["value", 10, 20], 20, true],
+		[["value", 10, 20], 15, false]
+	] as const)("number restriction %p", (restriction, input, expected) =>
+		expect(isly.number(...restriction).is(input)).toBe(expected)
+	)
+	it("custom restriction metadata", () => {
+		const type = isly
+			.number()
+			.describe("Finite number")
+			.restrict(value => value > 0, "positive", "Positive number", "Greater than zero")
+		expect(type.is(1)).toBe(true)
+		expect(type.is(-1)).toBe(false)
+		expect(type.definition).toMatchObject({
+			name: "Positive number",
+			description: "Greater than zero",
+			condition: ["positive"]
+		})
+	})
 })

@@ -8,4 +8,9 @@ describe("isly.Flaw", () => {
 	it.each([[{}, true]] as const)("is(%p) == %p", (value, expected) =>
 		expect(isly.Flaw.is(type.flawed(value))).toBe(expected)
 	)
+	it("nested flaws", () =>
+		expect(isly.array(isly.number()).flawed([1, "invalid"])).toEqual({
+			name: "number[]",
+			flaws: [{ index: 1, name: "number" }]
+		}))
 })

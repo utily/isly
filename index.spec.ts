@@ -128,4 +128,16 @@ describe("isly", () => {
 				{ property: "testMethod", name: "function" }
 			]
 		}))
+	it("names and serialization", () => {
+		expect(isly.Name.fromBoolean(true)).toBe("true")
+		expect(isly.Name.fromBoolean(false)).toBe("false")
+		expect(isly.Name.fromString(undefined)).toBe("string")
+		expect(isly.Name.fromString("custom")).toBe("'custom'")
+		expect(isly.Name.fromString(["SE", "FI"])).toBe("('SE' | 'FI')")
+		expect(isly.Name.fromNumber([1, 2])).toBe("(1 | 2)")
+		expect(isly.Name.fromUnion([isly.string(), isly.number()])).toBe("(string | number)")
+		expect(isly.Name.fromArray(isly.string())).toBe("string[]")
+		expect(isly.string().toString()).toContain('"class":"string"')
+		expect(isly.number().toJSON()).toMatchObject({ class: "number", name: "number" })
+	})
 })

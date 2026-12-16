@@ -8,7 +8,7 @@ export default defineConfig({
 			reporter: ["text", "json", "html"],
 			enabled: true,
 			cleanOnRerun: true,
-			thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 }
+			thresholds: { statements: 98, branches: 98, functions: 98, lines: 98 }
 		},
 		globals: true,
 		include: ["**/*.spec.[tj]s"],

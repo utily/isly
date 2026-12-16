@@ -24,6 +24,8 @@ describe("isly.from()", () => {
 		const customType = isly.from("myName", specificIsFunction)
 		expect(customType.is("Specific")).toEqual(true)
 		expect(customType.is(13.37)).toEqual(false)
+		expect(customType.prune("Specific")).toBe("Specific")
+		expect(customType.prune(13.37)).toBeUndefined()
 		expect(customType.flawed({})).toEqual({ name: "myName" })
 	})
 	it("Specific[]", () => {

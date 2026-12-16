@@ -57,5 +57,6 @@ describe("isly.tuple", () => {
 		expect(userStringTuple?.[0]).toHaveProperty("email")
 		expect(userStringTuple?.[0]).not.toHaveProperty("password")
 		expect(userStringTuple?.[1]).toEqual("abc")
+		expect(isly.tuple(isly.string(), isly.number()).prune(["value", "invalid"])).toBeUndefined()
 	})
 })

@@ -49,4 +49,11 @@ describe("typedly.Json", () => {
 		const newA: A | undefined = json.parse(stringified.plain)
 		expect(newA).toEqual(a)
 	})
+	it("typed options", () => {
+		const json = isly.Json.create(isly.object<A>({ x: isly.number(), y: isly.number() }))
+		expect(json.options).toEqual({})
+		json.options = { space: "\t" }
+		expect(json.options).toEqual({ space: "\t" })
+		expect(json.stringify(a)).toEqual(stringified.formatted)
+	})
 })

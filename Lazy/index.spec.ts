@@ -19,6 +19,12 @@ describe("isly lazy", () => {
 		expect(type.is("42")).toBe(true)
 		expect(type.flawed(42)).toEqual({ name: "renamed" })
 	})
+	it.each([
+		{ value: "value", expected: "value" },
+		{ value: 42, expected: undefined }
+	] as const)("prune($value) == $expected", ({ value, expected }) =>
+		expect(isly.lazy(() => isly.string(), "string").prune(value)).toBe(expected)
+	)
 	it("recursive", () => {
 		const values: Test.Data[] = ["test", ["a", "b", "c", ["d", ["e"]]]]
 		const type = Test.Data.type.array()
